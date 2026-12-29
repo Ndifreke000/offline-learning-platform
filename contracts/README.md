@@ -1,96 +1,59 @@
-# BlockLearn Certificate NFT
+# BlockLearn Certificate
 
-BlockLearn Certificate is a blockchain-based certification system built on Ethereum (EduChain). It enables educational institutions to issue tamper-proof, verifiable certificates as ERC-721 NFTs.
+`BlockLearnCertificate` is a Solidity contract that gives certificates as ERC-721 tokens. The website does not call it yet.
 
-## Features
+## Rules
 
-- **ERC-721 NFT Certificates**: Certificates are issued as unique NFTs.
-- **Whitelist Mechanism**: Only whitelisted users can claim certificates.
-- **One-time Claim**: Each user can claim only one certificate.
-- **Fixed Metadata**: Certificates share a common metadata URI.
+- The owner is set when the contract is deployed.
+- The owner adds addresses to a whitelist and removes them.
+- An address on the whitelist can claim one certificate, once.
+- Certificates are numbered 1, 2, 3 and so on. All of them use the same description link.
 
-## Smart Contract Information
+| Function | Who can call it | What it does |
+|---|---|---|
+| `addToWhitelist(address)` | Owner | Allows one address |
+| `addToWhitelist(address[])` | Owner | Allows several addresses |
+| `removeFromWhitelist(address)` | Owner | Removes an address |
+| `isWhitelisted(address)` | Anyone | Says if an address is allowed |
+| `issueCertificate()` | Whitelisted address | Gives the caller one certificate |
+| `tokenURI(uint256)` | Anyone | Returns the description link |
 
-- **Contract Name**: `BlockLearnCertificate`
-- **Token Name**: `BlockLearn Certificate`
-- **Token Symbol**: `BLC`
-- **Network**: EduChain
-- **Contract Address**: `0xEc38bc9Be954b1b95501167A443b5cc81E6e3975`
+Each claim emits `CertificateIssued(certId, student, courseName)`. The third value is always the text "Congratulations", not a course name.
 
-## Contract Functions
+## Test
 
-### Owner Functions
+You need Node.js 20 or later. The first run downloads the Solidity compiler.
 
-#### 1. **Add Address to Whitelist**
-
-```solidity
-function addToWhitelist(address _address) external onlyOwner;
-function addToWhitelist(address[] calldata _addresses) external onlyOwner;
+```bash
+cd contracts
+npm ci
+npm test
 ```
 
-- Allows the contract owner to whitelist single or multiple addresses.
+## Deploy
 
-#### 2. **Remove Address from Whitelist**
+This starts a local test network and deploys to it:
 
-```solidity
-function removeFromWhitelist(address _address) external onlyOwner;
+```bash
+npx hardhat node
+# in another terminal
+npx hardhat ignition deploy ignition/modules/Certificate.js --network localhost
 ```
 
-- Allows the contract owner to remove an address from the whitelist.
+`hardhat.config.js` has no public network. To use one, add its address and read the deployer's key from an environment variable. Never put a key in a file that Git tracks.
 
-### Public Functions
+## Earlier deployment
 
-#### 3. **Check Whitelist Status**
+The hackathon version was recorded as deployed on EduChain at `0xEc38bc9Be954b1b95501167A443b5cc81E6e3975`. The notes do not say if that was the main or the test network. In December 2026 the network addresses we tried did not answer, so this could not be checked.
 
-```solidity
-function isWhitelisted(address _address) external view returns (bool);
-```
+## Limits
 
-- Returns `true` if the address is whitelisted, otherwise `false`.
-
-#### 4. **Claim a Certificate**
-
-```solidity
-function issueCertificate() external;
-```
-
-- Allows whitelisted users to claim an NFT certificate.
-- Can only be called once per user.
-
-### Utility Functions
-
-#### 5. **Get Token Metadata URI**
-
-```solidity
-function tokenURI(uint256 tokenId) public view override returns (string memory);
-```
-
-- Returns the fixed metadata URI for the certificate.
-
-#### 6. **Supports Interface**
-
-```solidity
-function supportsInterface(bytes4 interfaceId) public view override returns (bool);
-```
-
-- Ensures compatibility with ERC-721 standards.
-
-## Events
-
-```solidity
-event CertificateIssued(uint256 indexed certId, address indexed student, string courseName);
-```
-
-- Emitted when a new certificate is issued.
-
-## Deployment
-
-The contract is deployed on EduChain at address:
-
-```
-0xEc38bc9Be954b1b95501167A443b5cc81E6e3975
-```
+- One certificate for each address in total, not one for each course.
+- The certificate does not name the course.
+- It can be sent to another address, so holding it does not prove who earned it.
+- The owner cannot be changed after deployment.
+- There has been no independent security review.
 
 ## License
 
-This project is licensed under the [MIT License](https://opensource.org/licenses/MIT).
+The contract file is marked MIT.
