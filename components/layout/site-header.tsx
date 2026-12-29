@@ -8,35 +8,17 @@ import { Button } from "@/components/ui/button"
 import { Wifi, WifiOff, Search, BookOpen } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useConnection } from "@/components/connection/connection-provider"
-import { useToast } from "@/components/ui/use-toast"
 import { ConnectButton } from "@/components/wallet/connect-button"
 
 export function SiteHeader() {
   const pathname = usePathname()
-  const { isOnline, syncData } = useConnection()
-  const { toast } = useToast()
+  const { isOnline } = useConnection()
   const isHomePage = pathname === "/"
-
-  const handleSync = async () => {
-    try {
-      await syncData()
-      toast({
-        title: "Sync successful",
-        description: "Your learning progress has been synchronized",
-      })
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Sync failed",
-        description: "Please check your internet connection and try again",
-      })
-    }
-  }
 
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 w-full border-b backdrop-blur transition-all",
+        "print:hidden sticky top-0 z-50 w-full border-b backdrop-blur transition-all",
         isHomePage
           ? "bg-primary/90 border-primary/20 dark:bg-gray-900 dark:border-gray-800"
           : "bg-background/95 border-border dark:bg-gray-900/95",
@@ -76,7 +58,7 @@ export function SiteHeader() {
                 isHomePage
                   ? "text-white hover:text-white/80"
                   : "text-foreground/80 hover:text-foreground dark:text-white dark:hover:text-white/80",
-                pathname.startsWith("/courses") && "text-white font-semibold",
+                pathname.startsWith("/courses") && "text-primary font-semibold",
               )}
             >
               Courses
@@ -88,7 +70,7 @@ export function SiteHeader() {
                 isHomePage
                   ? "text-white hover:text-white/80"
                   : "text-foreground/80 hover:text-foreground dark:text-white dark:hover:text-white/80",
-                pathname.startsWith("/community") && "text-white font-semibold",
+                pathname.startsWith("/community") && "text-primary font-semibold",
               )}
             >
               Community
@@ -100,7 +82,7 @@ export function SiteHeader() {
                 isHomePage
                   ? "text-white hover:text-white/80"
                   : "text-foreground/80 hover:text-foreground dark:text-white dark:hover:text-white/80",
-                pathname.startsWith("/resources") && "text-white font-semibold",
+                pathname.startsWith("/resources") && "text-primary font-semibold",
               )}
             >
               Resources
@@ -112,7 +94,7 @@ export function SiteHeader() {
                 isHomePage
                   ? "text-white hover:text-white/80"
                   : "text-foreground/80 hover:text-foreground dark:text-white dark:hover:text-white/80",
-                pathname.startsWith("/dashboard") && "text-white font-semibold",
+                pathname.startsWith("/dashboard") && "text-primary font-semibold",
               )}
             >
               Dashboard
@@ -145,10 +127,12 @@ export function SiteHeader() {
             variant="ghost"
             size="icon"
             className={cn(isHomePage && "text-white hover:text-white hover:bg-white/10", "dark:text-white")}
-            onClick={handleSync}
+            asChild
           >
-            {isOnline ? <Wifi className="h-5 w-5" /> : <WifiOff className="h-5 w-5 text-destructive" />}
-            <span className="sr-only">{isOnline ? "Online" : "Offline"}</span>
+            <Link href="/offline">
+              {isOnline ? <Wifi className="h-5 w-5" /> : <WifiOff className="h-5 w-5 text-destructive" />}
+              <span className="sr-only">{isOnline ? "Online" : "Offline"}. Open saved pages</span>
+            </Link>
           </Button>
 
           <ConnectButton

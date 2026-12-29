@@ -1,22 +1,24 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Inter } from "next/font/google"
+import localFont from "next/font/local"
 import "./globals.css"
 import { Providers } from "./providers"
+import { CommandMenu } from "@/components/command-menu"
 import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { Toaster } from "@/components/ui/toaster"
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+// The font is in the repository, so a build needs no download. Hausa hooked letters use the system font.
+const inter = localFont({
+  src: "./fonts/inter-latin.woff2",
+  weight: "100 900",
   variable: "--font-inter",
+  fallback: ["system-ui", "sans-serif"],
 })
 
 export const metadata: Metadata = {
   title: "BlockLearn Nigeria - Blockchain Education for Northern Nigeria",
-  description: "Accessible blockchain education platform tailored for Northern Nigeria",
-    generator: 'v0.dev'
+  description: "Short blockchain courses for Northern Nigeria that can be saved and read without a connection",
 }
 
 export default function RootLayout({
@@ -33,13 +35,10 @@ export default function RootLayout({
             <main className="flex-1">{children}</main>
             <SiteFooter />
           </div>
+          <CommandMenu />
           <Toaster />
         </Providers>
       </body>
     </html>
   )
 }
-
-
-
-import './globals.css'

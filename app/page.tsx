@@ -1,79 +1,16 @@
-import type React from "react"
 import Link from "next/link"
+import { ArrowRight, BookOpen, BookOpenCheck, Download, FileText, Globe, Users, WifiOff } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import {
-  ArrowRight,
-  BookOpen,
-  Clock,
-  Users,
-  WifiOff,
-  Download,
-  Globe,
-  Wallet,
-  Zap,
-  BookOpenCheck,
-  FileText,
-} from "lucide-react"
 import { OfflineNotice } from "@/components/connection/offline-notice"
+import { CourseCard } from "@/components/course/course-card"
+import { courses, totalLessons } from "@/lib/courses"
 
 export default function Home() {
-  // Course category emojis
-  const categoryEmojis: Record<string, string> = {
-    fundamentals: "🧩",
-    cryptocurrency: "💰",
-    applications: "🔧",
-    finance: "💳",
-    development: "💻",
-    agriculture: "🌾",
-  }
-
-  // Difficulty level icons
-  const difficultyIcons: Record<string, React.ReactNode> = {
-    Beginner: <span className="text-green-500">●</span>,
-    Intermediate: <span className="text-yellow-500">●</span>,
-    Advanced: <span className="text-red-500">●</span>,
-  }
-
-  // Mock data for courses
-  const featuredCourses = [
-    {
-      id: 1,
-      title: "Blockchain Fundamentals",
-      description: "Learn the core concepts of blockchain technology and how it works",
-      difficulty: "Beginner",
-      language: "English/Hausa",
-      duration: "4 weeks",
-      category: "fundamentals",
-      emoji: "🔗",
-      image: "/placeholder.svg?height=200&width=300",
-      offlineAvailable: true,
-    },
-    {
-      id: 2,
-      title: "Cryptocurrency Basics",
-      description: "Understand digital currencies and how they can be used in Northern Nigeria",
-      difficulty: "Beginner",
-      language: "English/Hausa",
-      duration: "3 weeks",
-      category: "cryptocurrency",
-      emoji: "💰",
-      image: "/placeholder.svg?height=200&width=300",
-      offlineAvailable: true,
-    },
-    {
-      id: 3,
-      title: "Blockchain for Agriculture",
-      description: "Explore how blockchain can transform agricultural supply chains in Nigeria",
-      difficulty: "Intermediate",
-      language: "English/Hausa",
-      duration: "5 weeks",
-      category: "agriculture",
-      emoji: "🌾",
-      image: "/placeholder.svg?height=200&width=300",
-      offlineAvailable: false,
-    },
+  const featuredCourses = courses.slice(0, 3)
+  const facts = [
+    { value: String(courses.length), label: "Free Courses" },
+    { value: String(totalLessons), label: "Lessons to Read" },
+    { value: "Offline", label: "Saved Courses Open Without Internet" },
   ]
 
   return (
@@ -93,8 +30,7 @@ export default function Home() {
               Blockchain Education for Northern Nigeria
             </h1>
             <p className="text-xl text-white mb-10 leading-relaxed drop-shadow-md">
-              Learn blockchain technology with courses designed for Northern Nigeria's unique context, available online
-              and offline.
+              Learn blockchain technology with short courses written for Northern Nigeria. Read them online or offline.
             </p>
             <div className="flex flex-wrap gap-5">
               <Button
@@ -114,10 +50,10 @@ export default function Home() {
                 className="bg-white/10 text-white hover:bg-white/20 hover:scale-105 border-white/20 transition-all dark:bg-white/20 dark:border-white/30 dark:hover:bg-white/30 dark:text-white text-base px-6 py-6 h-auto shadow-lg hover:shadow-xl"
                 asChild
               >
-                <Link href="/community">
+                <Link href="/resources">
                   <span className="flex items-center">
-                    <Users className="mr-2 h-5 w-5" />
-                    Join Community
+                    <FileText className="mr-2 h-5 w-5" />
+                    Open Resources
                     <ArrowRight className="ml-2 h-5 w-5" />
                   </span>
                 </Link>
@@ -130,31 +66,16 @@ export default function Home() {
       {/* Offline Notice */}
       <OfflineNotice />
 
-      {/* Stats Section */}
+      {/* Facts, counted from the course data */}
       <section className="bg-gradient-to-r from-accent to-accent/90 dark:from-accent/90 dark:to-accent/80 py-16 text-white">
         <div className="container">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-10 text-center">
-            <div
-              className="space-y-3 animate-slide-up p-6 rounded-lg bg-white/10 hover:bg-white/15 transition-all hover:scale-105 cursor-pointer"
-              style={{ animationDelay: "0ms" }}
-            >
-              <h3 className="text-4xl font-bold">1,200+</h3>
-              <p className="text-white/90 dark:text-white/95 text-lg">Students Enrolled</p>
-            </div>
-            <div
-              className="space-y-3 animate-slide-up p-6 rounded-lg bg-white/10 hover:bg-white/15 transition-all hover:scale-105 cursor-pointer"
-              style={{ animationDelay: "100ms" }}
-            >
-              <h3 className="text-4xl font-bold">15+</h3>
-              <p className="text-white/90 dark:text-white/95 text-lg">Communities Reached</p>
-            </div>
-            <div
-              className="space-y-3 animate-slide-up p-6 rounded-lg bg-white/10 hover:bg-white/15 transition-all hover:scale-105 cursor-pointer"
-              style={{ animationDelay: "200ms" }}
-            >
-              <h3 className="text-4xl font-bold">85%</h3>
-              <p className="text-white/90 dark:text-white/95 text-lg">Completion Rate</p>
-            </div>
+            {facts.map((fact) => (
+              <div key={fact.label} className="space-y-3 animate-slide-up p-6 rounded-lg bg-white/10">
+                <p className="text-4xl font-bold">{fact.value}</p>
+                <p className="text-white/90 dark:text-white/95 text-lg">{fact.label}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -170,54 +91,8 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {featuredCourses.map((course, index) => (
-              <Card
-                key={course.id}
-                className="overflow-hidden border-border/40 hover:border-border hover:shadow-lg card-hover animate-fade-in transition-all hover:scale-105"
-                style={{ animationDelay: `${index * 100}ms` }}
-              >
-                <div className="aspect-video w-full overflow-hidden bg-muted flex items-center justify-center">
-                  <span className="text-8xl">{course.emoji}</span>
-                </div>
-                <CardHeader>
-                  <div className="flex items-center justify-between mb-2">
-                    <Badge variant="accent" className="flex items-center gap-1">
-                      {difficultyIcons[course.difficulty]} {course.difficulty}
-                    </Badge>
-                    <Badge variant="info">{course.language}</Badge>
-                  </div>
-                  <CardTitle>{course.title}</CardTitle>
-                  <CardDescription>{course.description}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center text-sm text-muted-foreground">
-                      <Clock className="mr-1 h-4 w-4" />
-                      {course.duration}
-                    </div>
-                    {course.offlineAvailable && (
-                      <Badge variant="outline" className="flex items-center gap-1">
-                        <Download className="h-3 w-3" />
-                        Offline Available
-                      </Badge>
-                    )}
-                  </div>
-                </CardContent>
-                <CardFooter className="flex justify-between">
-                  <Button variant="outline" size="sm" className="hover:bg-primary/10 hover:text-primary" asChild>
-                    <Link href={`/courses/${course.id}`}>
-                      <FileText className="mr-2 h-4 w-4" />
-                      Learn More
-                    </Link>
-                  </Button>
-                  <Button size="sm" className="hover:scale-105" asChild>
-                    <Link href={`/learn/${course.id}`}>
-                      <BookOpen className="mr-2 h-4 w-4" />
-                      Start Course
-                    </Link>
-                  </Button>
-                </CardFooter>
-              </Card>
+            {featuredCourses.map((course) => (
+              <CourseCard key={course.id} course={course} />
             ))}
           </div>
         </div>
@@ -236,9 +111,9 @@ export default function Home() {
               <div className="w-20 h-20 bg-primary/10 dark:bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-6 animate-pulse-subtle">
                 <Download className="h-10 w-10 text-primary" />
               </div>
-              <h3 className="text-xl font-bold mb-4">1. Download</h3>
+              <h3 className="text-xl font-bold mb-4">1. Save</h3>
               <p className="text-muted-foreground leading-relaxed">
-                Download courses for offline learning, perfect for areas with limited internet connectivity.
+                Save a course while you have a connection. The lessons and the quiz then open without one.
               </p>
             </div>
 
@@ -251,7 +126,7 @@ export default function Home() {
               </div>
               <h3 className="text-xl font-bold mb-4">2. Learn</h3>
               <p className="text-muted-foreground leading-relaxed">
-                Study interactive content with AI-powered explanations in both English and Hausa.
+                Read short lessons, take the quiz and continue later from where you stopped.
               </p>
             </div>
 
@@ -260,11 +135,11 @@ export default function Home() {
               style={{ animationDelay: "200ms" }}
             >
               <div className="w-20 h-20 bg-info/10 dark:bg-info/20 rounded-full flex items-center justify-center mx-auto mb-6 animate-pulse-subtle">
-                <Users className="h-10 w-10 text-info" />
+                <BookOpenCheck className="h-10 w-10 text-info" />
               </div>
-              <h3 className="text-xl font-bold mb-4">3. Connect</h3>
+              <h3 className="text-xl font-bold mb-4">3. Finish</h3>
               <p className="text-muted-foreground leading-relaxed">
-                Join a community of learners across Northern Nigeria to share knowledge and opportunities.
+                Read every lesson, pass the quiz and print a record of what you completed.
               </p>
             </div>
           </div>
@@ -278,7 +153,7 @@ export default function Home() {
             <div>
               <h2 className="text-3xl font-bold mb-8">Tailored for Northern Nigeria</h2>
               <p className="text-lg mb-8 leading-relaxed">
-                Our platform addresses the unique challenges and opportunities in Northern Nigeria:
+                The courses are planned around everyday conditions in Northern Nigeria:
               </p>
               <ul className="space-y-6">
                 <li className="flex items-start">
@@ -288,7 +163,7 @@ export default function Home() {
                   <div>
                     <h3 className="font-bold text-xl mb-2">Offline Learning</h3>
                     <p className="text-muted-foreground leading-relaxed">
-                      Download courses for areas with limited internet connectivity
+                      Save courses for times and places without a connection
                     </p>
                   </div>
                 </li>
@@ -297,9 +172,9 @@ export default function Home() {
                     <Globe className="h-6 w-6 text-primary" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-xl mb-2">Multilingual Content</h3>
+                    <h3 className="font-bold text-xl mb-2">English First, Hausa Started</h3>
                     <p className="text-muted-foreground leading-relaxed">
-                      Content available in English and Hausa to improve accessibility
+                      Lessons are in English. The wallet guide also has a Hausa version.
                     </p>
                   </div>
                 </li>
@@ -308,9 +183,9 @@ export default function Home() {
                     <Users className="h-6 w-6 text-primary" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-xl mb-2">Community Learning</h3>
+                    <h3 className="font-bold text-xl mb-2">Local Examples</h3>
                     <p className="text-muted-foreground leading-relaxed">
-                      Group-based learning approach that aligns with local cultural values
+                      Lessons use examples such as adashi groups, sesame farming and sending money home
                     </p>
                   </div>
                 </li>
@@ -320,32 +195,24 @@ export default function Home() {
               <div className="aspect-video rounded-xl overflow-hidden shadow-2xl bg-muted flex items-center justify-center">
                 <span className="text-9xl">🧠</span>
               </div>
-              <div className="absolute -bottom-8 -left-8 bg-white dark:bg-card p-6 rounded-xl shadow-xl max-w-xs">
-                <p className="text-base font-medium leading-relaxed">
-                  "BlockLearn has transformed how we understand digital technology in our community."
-                </p>
-                <p className="text-sm text-muted-foreground mt-3">— Ibrahim, Student from Kano</p>
-              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Sign In Section */}
+      {/* Progress Section */}
       <section className="py-16 bg-muted/30 dark:bg-gray-900/50">
         <div className="container">
           <div className="flex flex-col md:flex-row items-center justify-between gap-8 p-8 bg-card rounded-xl shadow-lg border border-border/40">
             <div className="md:w-2/3">
               <h2 className="text-2xl font-bold mb-4">Track Your Learning Progress</h2>
               <p className="text-muted-foreground leading-relaxed">
-                Connect your wallet to save your progress, track completed courses, and earn certificates. Your learning
-                journey is secure on the blockchain.
+                Your progress is saved in this browser as you read. You do not need an account or a wallet.
               </p>
             </div>
             <div className="md:w-1/3 flex justify-center">
-              <Button size="lg" className="hover:scale-105 transition-all shadow-md hover:shadow-lg">
-                <Wallet className="mr-2 h-5 w-5" />
-                Connect Wallet
+              <Button size="lg" asChild>
+                <Link href="/dashboard">Open Dashboard</Link>
               </Button>
             </div>
           </div>
@@ -360,7 +227,7 @@ export default function Home() {
               Ready to Start Your Blockchain Journey?
             </h2>
             <p className="text-white/90 dark:text-white/95 text-lg mb-10 leading-relaxed">
-              Join our platform to learn blockchain technology with content designed specifically for Northern Nigeria.
+              Choose a course. It is free, and there is nothing to sign up for.
             </p>
             <div className="flex flex-wrap justify-center gap-5">
               <Button
@@ -380,11 +247,11 @@ export default function Home() {
                 className="bg-white/10 text-white hover:bg-white/20 hover:scale-105 border-white/20 dark:bg-white/20 dark:border-white/30 dark:hover:bg-white/30 dark:text-white text-base px-6 py-6 h-auto shadow-lg hover:shadow-xl transition-all"
                 asChild
               >
-                <Link href="/community">
+                <Link href="/resources">
                   <span className="flex items-center">
-                    <Users className="mr-2 h-5 w-5" />
-                    Join Community
-                    <Zap className="ml-2 h-5 w-5" />
+                    <FileText className="mr-2 h-5 w-5" />
+                    Open Resources
+                    <ArrowRight className="ml-2 h-5 w-5" />
                   </span>
                 </Link>
               </Button>

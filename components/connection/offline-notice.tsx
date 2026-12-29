@@ -18,11 +18,11 @@ export function OfflineNotice() {
       <WifiOff className="h-4 w-4" />
       <AlertTitle>You are currently offline</AlertTitle>
       <AlertDescription className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-        <span>Some features may be limited. Access your downloaded courses to continue learning.</span>
+        <span>You can still open the courses you saved.</span>
         <Button size="sm" variant="outline" asChild>
           <Link href="/offline">
             <Download className="mr-2 h-4 w-4" />
-            View Offline Content
+            Open saved pages
           </Link>
         </Button>
       </AlertDescription>

@@ -1,70 +1,35 @@
 "use client"
 
 import type React from "react"
-import { createContext, useContext, useState } from "react"
+import { createContext, useContext } from "react"
 import { useLocalStorage } from "@/hooks/use-local-storage"
 
-// This is a mock wallet provider that simulates StarkNet wallet functionality
-// In a real implementation, you would use @starknet-react/core and use-starknet
+// A demonstration only. It makes up an address and connects to no wallet and no network.
 
 type WalletContextType = {
   address: string | null
   isConnected: boolean
-  isConnecting: boolean
-  connect: () => Promise<void>
+  connect: () => void
   disconnect: () => void
-  signMessage: (message: string) => Promise<string>
 }
 
 const WalletContext = createContext<WalletContextType | undefined>(undefined)
 
 export function WalletProvider({ children }: { children: React.ReactNode }) {
-  const [address, setAddress] = useLocalStorage<string | null>("wallet-address", null)
-  const [isConnecting, setIsConnecting] = useState(false)
+  const [address, setAddress] = useLocalStorage<string | null>("educhain-demo-wallet", null)
 
-  // Simulate wallet connection
-  const connect = async () => {
-    setIsConnecting(true)
-    try {
-      // Simulate connection delay
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-
-      // Generate a mock address
-      const mockAddress =
-        "0x" + Math.random().toString(16).substring(2, 10) + "..." + Math.random().toString(16).substring(2, 6)
-      setAddress(mockAddress)
-    } catch (error) {
-      console.error("Failed to connect wallet:", error)
-    } finally {
-      setIsConnecting(false)
-    }
+  const connect = () => {
+    const bytes = crypto.getRandomValues(new Uint8Array(4))
+    setAddress("demo-" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join(""))
   }
 
-  const disconnect = () => {
-    setAddress(null)
-  }
-
-  // Simulate message signing
-  const signMessage = async (message: string): Promise<string> => {
-    if (!address) throw new Error("Wallet not connected")
-
-    // Simulate signing delay
-    await new Promise((resolve) => setTimeout(resolve, 500))
-
-    // Return a mock signature
-    return `0x${Math.random().toString(16).substring(2, 66)}`
-  }
-
-  const value = {
-    address,
-    isConnected: !!address,
-    isConnecting,
-    connect,
-    disconnect,
-    signMessage,
-  }
-
-  return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>
+  return (
+    <WalletContext.Provider
+      value={{ address, isConnected: Boolean(address), connect, disconnect: () => setAddress(null) }}
+    >
+      {children}
+    </WalletContext.Provider>
+  )
 }
 
 export function useWallet() {
@@ -74,4 +39,3 @@ export function useWallet() {
   }
   return context
 }
-

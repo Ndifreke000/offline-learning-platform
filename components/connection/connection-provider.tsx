@@ -3,56 +3,35 @@
 import type React from "react"
 
 import { createContext, useContext, useEffect, useState } from "react"
+import { startOffline } from "@/lib/offline"
 
-type ConnectionContextType = {
-  isOnline: boolean
-  lastSynced: Date | null
-  syncData: () => Promise<void>
-}
-
-const ConnectionContext = createContext<ConnectionContextType | undefined>(undefined)
+const ConnectionContext = createContext<{ isOnline: boolean } | undefined>(undefined)
 
 export function ConnectionProvider({ children }: { children: React.ReactNode }) {
   const [isOnline, setIsOnline] = useState(true)
-  const [lastSynced, setLastSynced] = useState<Date | null>(null)
 
   useEffect(() => {
-    // Check initial online status
-    setIsOnline(navigator.onLine)
+    const update = () => setIsOnline(navigator.onLine)
+    update()
+    window.addEventListener("online", update)
+    window.addEventListener("offline", update)
 
-    // Set up event listeners for online/offline status
-    const handleOnline = () => setIsOnline(true)
-    const handleOffline = () => setIsOnline(false)
-
-    window.addEventListener("online", handleOnline)
-    window.addEventListener("offline", handleOffline)
-
-    // Get last synced time from localStorage
-    const storedLastSynced = localStorage.getItem("lastSynced")
-    if (storedLastSynced) {
-      setLastSynced(new Date(storedLastSynced))
+    // Lists written by an older version that only pretended to save content.
+    try {
+      for (const key of ["downloaded-items", "educhain-downloads", "lastSynced"]) localStorage.removeItem(key)
+    } catch {
+      // Storage is blocked. There is nothing to clean.
     }
 
+    startOffline().catch((error) => console.warn("Offline reading could not be prepared:", error))
+
     return () => {
-      window.removeEventListener("online", handleOnline)
-      window.removeEventListener("offline", handleOffline)
+      window.removeEventListener("online", update)
+      window.removeEventListener("offline", update)
     }
   }, [])
 
-  const syncData = async () => {
-    if (!isOnline) {
-      throw new Error("Cannot sync data while offline")
-    }
-
-    // Simulate syncing data
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-
-    const now = new Date()
-    setLastSynced(now)
-    localStorage.setItem("lastSynced", now.toISOString())
-  }
-
-  return <ConnectionContext.Provider value={{ isOnline, lastSynced, syncData }}>{children}</ConnectionContext.Provider>
+  return <ConnectionContext.Provider value={{ isOnline }}>{children}</ConnectionContext.Provider>
 }
 
 export function useConnection() {
@@ -62,4 +41,3 @@ export function useConnection() {
   }
   return context
 }
-

@@ -1,79 +1,40 @@
 "use client"
 
 import { useState } from "react"
-import { Button } from "@/components/ui/button"
 import { Globe, Loader2 } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { useToast } from "@/components/ui/use-toast"
 import { useConnection } from "@/components/connection/connection-provider"
-import { translateContent } from "@/lib/gemini-api"
+import { askAI, useAIAvailable } from "@/hooks/use-ai"
+import type { AIRequest } from "@/lib/ai"
 
 interface LanguageToggleProps {
-  originalContent: string
-  targetLanguage?: "hausa" | "english"
-  onLanguageChange: (content: string, language: "hausa" | "english") => void
-  className?: string
+  request: Extract<AIRequest, { kind: "translate" | "translate-article" }>
+  isHausa: boolean
+  /** Called with the Hausa text, or with null to go back to English. */
+  onChange: (hausa: string | null) => void
 }
 
-export function LanguageToggle({
-  originalContent,
-  targetLanguage = "hausa",
-  onLanguageChange,
-  className,
-}: LanguageToggleProps) {
-  const [isTranslating, setIsTranslating] = useState(false)
-  const [currentLanguage, setCurrentLanguage] = useState<"english" | "hausa">("english")
-  const [translatedContent, setTranslatedContent] = useState<string | null>(null)
-  const { toast } = useToast()
+/** Machine translation of a text the server already knows. It is hidden when the server has no AI key. */
+export function LanguageToggle({ request, isHausa, onChange }: LanguageToggleProps) {
+  const available = useAIAvailable()
   const { isOnline } = useConnection()
+  const { toast } = useToast()
+  const [isTranslating, setIsTranslating] = useState(false)
 
-  const toggleLanguage = async () => {
-    if (!isOnline) {
-      toast({
-        variant: "destructive",
-        title: "Cannot translate",
-        description: "You need to be online to translate content. Please connect to the internet and try again.",
-      })
-      return
-    }
+  if (!available) return null
 
-    // If we already have the translation, just toggle between them
-    if (translatedContent && currentLanguage === "english") {
-      setCurrentLanguage("hausa")
-      onLanguageChange(translatedContent, "hausa")
-      toast({
-        title: "Switched to Hausa",
-        description: "Content is now displayed in Hausa.",
-      })
-      return
-    } else if (currentLanguage === "hausa") {
-      // Switch back to English
-      setCurrentLanguage("english")
-      onLanguageChange(originalContent, "english")
-      toast({
-        title: "Switched to English",
-        description: "Content is now displayed in English.",
-      })
-      return
-    }
-
-    // Otherwise, we need to translate
+  const toggle = async () => {
+    if (isHausa) return onChange(null)
     setIsTranslating(true)
     try {
-      const translated = await translateContent(originalContent, "hausa")
-      setTranslatedContent(translated)
-      setCurrentLanguage("hausa")
-      onLanguageChange(translated, "hausa")
-
-      toast({
-        title: "Switched to Hausa",
-        description: "Content has been translated to Hausa.",
-      })
+      const { text } = await askAI(request)
+      if (text) onChange(text)
     } catch (error) {
-      console.error("Translation error:", error)
       toast({
         variant: "destructive",
-        title: "Translation failed",
-        description: "There was an error translating the content. Please try again later.",
+        title: "Not translated",
+        description: error instanceof Error ? error.message : "Try again later.",
       })
     } finally {
       setIsTranslating(false)
@@ -81,25 +42,18 @@ export function LanguageToggle({
   }
 
   return (
-    <Button
-      variant="outline"
-      size="sm"
-      onClick={toggleLanguage}
-      disabled={isTranslating || !isOnline}
-      className={className}
-    >
-      {isTranslating ? (
-        <>
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          Translating...
-        </>
-      ) : (
-        <>
-          <Globe className="mr-2 h-4 w-4" />
-          {currentLanguage === "english" ? "Switch to Hausa" : "Switch to English"}
-        </>
-      )}
+    <Button variant="outline" size="sm" onClick={toggle} disabled={isTranslating || (!isHausa && !isOnline)}>
+      {isTranslating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Globe className="mr-2 h-4 w-4" />}
+      {isTranslating ? "Translating..." : isHausa ? "Show English" : "Hausa (machine translation)"}
     </Button>
   )
 }
 
+export function MachineTranslationNote() {
+  return (
+    <p className="mb-4 text-sm text-muted-foreground">
+      Machine translation by Gemini. No Hausa speaker has checked it, so compare it with the English if something looks
+      wrong.
+    </p>
+  )
+}

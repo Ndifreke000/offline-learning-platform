@@ -1,129 +1,77 @@
-# Welcome to EduChain
+# EduChain
 
-Welcome to **EduChain**, the enhanced EduChain Admin dashboard powering a blockchain education platform designed for Northern Nigeria. EduChain addresses challenges like limited internet connectivity and digital literacy gaps, leveraging cutting-edge blockchain technology and the Gemini API to deliver an engaging and accessible learning experience.
+A learning site about blockchain, written for people in Northern Nigeria who may have a weak or missing connection. You can save a course, go offline, read the lessons, take the quiz and find your progress still there later. The site calls itself BlockLearn.
 
-[EduChain Link Hosted On Vercel](https://v0-edu-chain-admin.vercel.app/)
+It began as a hackathon project in 2025.
 
-![Screenshot from 2025-03-20 14-41-23](https://github.com/user-attachments/assets/1d8e422c-ed66-4d49-bf10-3433fa87ce62)
+![The home page](docs/home.png)
 
+## What works
 
----
+- **8 courses, 32 lessons, 40 quiz questions.** Each course has its own text and quiz. No account is needed.
+- **Offline reading.** "Save offline" stores the whole course page in the browser. It opens with no network, and also when the network takes more than four seconds.
+- **Progress.** Lessons read and quiz scores are kept in the browser and survive a reload.
+- **Completion record.** Read every lesson, score 70% or more, and print a record. It is a personal note, not a school certificate.
+- **AI help, optional.** With a Gemini key on the server, learners can ask for a simpler explanation, practice questions, an idea for an industry or a machine translation into Hausa. Without a key, these buttons are hidden and everything else works.
+- **A certificate contract** in Solidity, with tests, in [`contracts/`](contracts/README.md).
 
+| A lesson, opened with the server switched off |
+|---|
+| ![A lesson page while offline](docs/offline-lesson.png) |
 
-## 🚀 Features
+## Run it
 
-- **User & Course Management:** Seamlessly register students, onboard instructors, and organize blockchain-related courses.
-- **AI-Enhanced Learning:** Create dynamic learning experiences with quizzes and interactive content via the Gemini API.
-- **Offline Access:** Enable downloadable content for users with limited internet connectivity.
-- **Multilingual Support:** Offer educational content in **English** and **Hausa**.
-- **Community Engagement:** Support discussion forums and learning groups to enhance collaboration.
-- **Progress Tracking:** Monitor learner progress and deliver personalized recommendations.
-- **Cultural Relevance:** Tailor educational content to meet the unique needs of Northern Nigeria.
+You need Node.js 22.18 or later.
 
----
+```bash
+git clone https://github.com/Ndifreke000/Edu-Chain-Hackerton.git
+cd Edu-Chain-Hackerton
+npx pnpm@9 install
+npx pnpm@9 build
+npx pnpm@9 start
+```
 
-Wowwww 
+Open http://localhost:3000.
 
-## 🛠️ Technology Stack
+For development, use `npx pnpm@9 dev`. Saving for offline use is switched off there, because the files change with every edit.
 
-- **Frontend:** Next.js (React framework)
-- **Styling:** Tailwind CSS
-- **AI Integration:** Gemini API
+To switch on the AI help, copy `.env.example` to `.env.local` and add your key. The key is read only on the server. The browser sends course and lesson numbers, never free text.
 
----
+## Check it
 
-## 📌 Prerequisites
+```bash
+npx pnpm@9 test          # course data, progress, AI input rules
+npx pnpm@9 typecheck
+npx pnpm@9 build
+npx pnpm@9 test:offline  # needs Google Chrome
+```
 
-Before setting up the project, ensure you have:
+The last one opens every page in Chrome, saves a course, stops the web server, finishes the course offline, and looks for the progress after reloading.
 
-- Node.js (v14 or higher)
-- npm or yarn
-- Git
-- A text editor like VS Code
+## Where things are
 
----
+| Path | Contents |
+|---|---|
+| `lib/courses.ts` | Course text and quiz questions |
+| `lib/progress.ts` | Rules for progress and completion |
+| `lib/offline.ts`, `public/sw.js` | Saving pages, and opening them without a network |
+| `app/api/ai/route.ts`, `lib/ai.ts` | The AI route and its input rules |
+| `contracts/` | The certificate contract |
+| `docs/history/` | Old pages that described a plan, not the code |
 
-## 👥 Installation
+## Limits
 
-1. **Clone the Repository:**
-   ```bash
-   git clone <repository-url>
-   cd EduChain-Admin
-   ```
+- There is no server for user data. Progress stays in one browser, and clearing the browser data removes it.
+- A browser may delete saved pages when the device is short of space.
+- The lessons were written for this project and have not been reviewed by an outside teacher. They are not financial, medical or legal advice.
+- Lessons are in English. The wallet guide has a Hausa version from the first release. There is no record that a Hausa speaker checked it. AI translations are not checked either.
+- The wallet is a demonstration. The site does not connect to a real wallet, a blockchain or the certificate contract.
+- The community, jobs and scholarships pages are design samples, and say so.
+- There are no tools for administrators or instructors.
+- The limit on AI requests is counted in memory by each server process, so it is only a light protection.
 
-2. **Install Dependencies:**
-   ```bash
-   npm install
-   ```
+A copy of the site is at [v0-edu-chain-admin.vercel.app](https://v0-edu-chain-admin.vercel.app/). It may be older than this code.
 
-3. **Set Up Environment Variables:**
-   Create a `.env` file in the root directory and add:
-   ```env
-   GEMINI_API_KEY=your_gemini_api_key
-   ```
-   **⚠️ Note:** Never hardcode sensitive information in the source code.
+## License
 
-4. **Run the Development Server:**
-   ```bash
-   npm run dev
-   ```
-   The application will be accessible at **http://localhost:3000**.
-
----
-
-## 🔗 Gemini API Integration
-
-1. **Obtain an API Key:**  
-   Sign up with the Gemini API provider to receive your API key.
-
-2. **Configure the API Key in `.env`:**
-   ```env
-   GEMINI_API_KEY=your_api_key_here
-   ```
-
-3. **Test the API Call:**
-   ```bash
-   curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=$GEMINI_API_KEY" \
-   -H 'Content-Type: application/json' \
-   -X POST \
-   -d '{ "contents": [{ "parts":[{"text": "Explain how AI works"}] }] }'
-   ```
-
----
-
-## 🛠️ Troubleshooting
-
-### **Invalid or Unexpected Token Error**
-- This issue in `components/ui/alert.tsx` can be resolved by ensuring proper syntax is used.
-
-### **CssSyntaxError: Undefined font-lato**
-- Ensure that `font-lato` is configured in `tailwind.config.js`:
-   ```javascript
-   module.exports = {
-     theme: {
-       extend: {
-         fontFamily: {
-           lato: ['Lato', 'sans-serif']
-         }
-       }
-     }
-   }
-   ```
-
----
-
-## 🤝 Contributing
-
-1. **Fork the Repository**
-2. **Create a Feature Branch:**
-   ```bash
-   git checkout -b feature-name
-   ```
-3. **Commit Your Changes** and **Submit a Pull Request**
-
----
-
-## 🐜 License
-
-This project is licensed under the **MIT License**.
-
+[MIT](LICENSE)
