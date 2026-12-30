@@ -24,8 +24,8 @@ It began as a hackathon project in 2025.
 You need Node.js 22.18 or later.
 
 ```bash
-git clone https://github.com/Ndifreke000/Edu-Chain-Hackerton.git
-cd Edu-Chain-Hackerton
+git clone https://github.com/Ndifreke000/educhain.git
+cd educhain
 npx pnpm@9 install
 npx pnpm@9 build
 npx pnpm@9 start
