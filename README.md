@@ -1,8 +1,8 @@
-# EduChain
+# Offline Learning Platform
 
 A learning site about blockchain, written for people in Northern Nigeria who may have a weak or missing connection. You can save a course, go offline, read the lessons, take the quiz and find your progress still there later. The site calls itself BlockLearn.
 
-It began as a hackathon project in 2025.
+It began in 2025 as a hackathon project called EduChain.
 
 ![The home page](docs/home.png)
 
@@ -24,8 +24,8 @@ It began as a hackathon project in 2025.
 You need Node.js 22.18 or later.
 
 ```bash
-git clone https://github.com/Ndifreke000/educhain.git
-cd educhain
+git clone https://github.com/Ndifreke000/offline-learning-platform.git
+cd offline-learning-platform
 npx pnpm@9 install
 npx pnpm@9 build
 npx pnpm@9 start
